@@ -6,7 +6,7 @@ export const signupUser =async(req:Request,res:Response)=>{
     try{
     // console.log(req.body)
         const result=await createUserIntoDB(req.body);
-        console.log("result",result.rows[0])
+        console.log("result",result.rows[0]);
         sendResponse(res,{
             statusCode:201,
             success:true,
