@@ -11,14 +11,11 @@ const user= await pool.query(`
     SELECT * FROM users
     WHERE email=$1`,[email],);
     
-if(user.rowCount===0){
-    throw new  Error("Invalid Credentials")
-}
 console.log(user.rows[0].password)
 const matchPass=await bcrypt.compare(password,user.rows[0].password)
-console.log(matchPass)
-if(!matchPass){
-    throw new Error("Invalid credentials")
+// console.log(matchPass)
+if(!matchPass||user.rowCount===0){
+return {status:"invalid"}
 }
 
 

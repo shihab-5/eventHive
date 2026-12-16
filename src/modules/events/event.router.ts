@@ -4,9 +4,9 @@ import auth from "../../middleware/auth";
 
 const route=Router();
 
-route.post('/',auth,eventController.createEvent);
+route.post('/',auth("organizer"),eventController.createEvent);
 route.get('/',eventController.getallEvents);
 route.get('/:id',eventController.getSingleEventById)
-route.patch('/:id',eventController.updateEvent)
-route.delete('/:id',eventController.deleteEvent)
+route.patch('/:id',auth("organizer"),eventController.updateEvent)
+route.delete('/:id',auth("organizer"),eventController.deleteEvent)
 export const eventRoute=route;

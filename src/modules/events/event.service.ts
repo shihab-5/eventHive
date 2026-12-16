@@ -1,6 +1,7 @@
 import type { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../db";
 import type { TEvent } from "./event.interface";
+import auth from '../../middleware/auth';
 
  const createEventIntoDB=async(payload:TEvent,auth:JwtPayload)=>{
  const {title,description,category,date,location,total_seats,price}=payload
@@ -121,13 +122,21 @@ const updateEventFromDB=async(payload:any,id:string)=>{
       return result.rows[0]
 }
 
-const deleteEventFromDB=async(id:string)=>{
-
+const deleteEventFromDB=async(id:string,auth:JwtPayload)=>{
+   const event_info=await pool.query(
+      `SELECT total_seats,available_seats,organizer_id
+       FROM events
+       WHERE id=$1`,[id]
+   )
+   const { total_seats, available_seats } = event_info.rows[0];
+   if(total_seats!==available_seats){
+      return {status:"bad request"}
+   }
    const result=await pool.query(`
     DELETE FROM events
     WHERE id=$1`,[id])
 
-    return result.rows[0];
+    return {data:result.rows[0]};
 }
 
  export const eventService={

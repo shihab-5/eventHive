@@ -97,7 +97,7 @@ const updateEvent=async(req:Request,res:Response)=>{
         if(!req.body){
    sendResponse(res,{
     statusCode:400,
-    success:true,
+    success:false,
     message:"Update data is required",
     error:{
     field:"event",
@@ -110,7 +110,7 @@ const result=await eventService.updateEventFromDB(req.body,id as string)
     if(!result){
 sendResponse(res,{
 statusCode:404,
-success:true,
+success:false,
 message:"event not found",
 error:{
     field:"event",
@@ -120,7 +120,7 @@ error:{
     if(result.seat===false){
 sendResponse(res,{
 statusCode:400,
-success:true,
+success:false,
 message:"Invalid seat capacity",
 error:{
     field:"total_seats",
@@ -146,14 +146,36 @@ error:{
 }
 
 const deleteEvent=async(req:Request,res:Response)=>{
-    const {id}=req.params;
-    const result=await eventService.deleteEventFromDB(id as string)
-     sendResponse(res,{
+    try{
+       const {id}=req.params;
+    const result=await eventService.deleteEventFromDB(id as string,req.user!)
+       if(result.status==="bad request"){
+sendResponse(res,{
+statusCode:400,
+success:true,
+message:"Bad Request",
+error:{
+    field:"event",
+    error:"event can't delete that already booked"
+}
+})}
+
+    sendResponse(res,{
         statusCode:200,
         success:true,
         message:"Event delete successfully",
         data:null,
-    })
+    })  
+    }
+      catch(error:any){
+            console.log(error)
+        sendResponse(res,{
+       statusCode:500,
+       success:false,
+       message:"Internal server error"
+       
+        })
+    }
 }
 
 export const eventController={
