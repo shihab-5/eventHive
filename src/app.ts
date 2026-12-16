@@ -6,10 +6,12 @@ import { eventRoute } from "./modules/events/event.router";
 import { bookingRoute } from "./modules/bookings/booking.router";
 
 const app :Application = express()
+const cors=require('cors')
 
 app.use(express.json())
 app.use(express.text())
 app.use(express.urlencoded({extended:true}))
+app.use(cors);
 
 // app.use('/api/v1/user',)
 app.use('/api/v1/auth/signup',userRoute)
